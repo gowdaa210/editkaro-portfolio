@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Editkaro.in — Portfolio</title>
+  <meta name="description" content="Portfolio page for Editkaro.in — short-form, long-form, gaming, football edits, eCommerce ads, documentaries, color grading, anime, ads." />
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#ff6b6b; --muted:#94a3b8; --glass: rgba(255,255,255,0.04);
+      --max-w:1100px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;color:#e6eef8;background:linear-gradient(180deg,#071126 0%, #071a2b 60%);-webkit-font-smoothing:antialiased}
+    .wrap{max-width:var(--max-w);margin:36px auto;padding:20px}
+
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ffd166);display:grid;place-items:center;color:#081223;font-weight:700;font-size:20px}
+    h1{margin:0;font-size:20px}
+    p.lead{color:var(--muted);margin:4px 0 0;font-size:13px}
+
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .search{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:#dfe9fb;min-width:180px}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{padding:8px 12px;border-radius:999px;border:none;background:var(--glass);color:#e6eef8;cursor:pointer;font-weight:600;letter-spacing:0.2px}
+    .btn.active{background:linear-gradient(90deg,var(--accent),#ffd166);color:#081223}
+
+    main{margin-top:26px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.03);transition:transform .25s ease, box-shadow .25s ease}
+    .card:hover{transform:translateY(-6px);box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    .thumb{position:relative;background:#000;border-radius:10px;overflow:hidden;height:160px;display:grid}
+    .thumb video{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+    .meta{display:flex;justify-content:space-between;align-items:center;padding:8px 4px}
+    .title{font-size:14px;margin:0}
+    .cat{font-size:12px;color:var(--muted)}
+
+    /* lightbox */
+    .lightbox{position:fixed;inset:0;background:rgba(2,6,23,0.8);display:none;align-items:center;justify-content:center;padding:22px;z-index:50}
+    .lightbox.open{display:flex}
+    .lb-card{max-width:960px;width:100%;background:linear-gradient(180deg,#071321, #071020);border-radius:12px;padding:12px}
+    .lb-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .close{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+    .lb-video{width:100%}
+
+    /* responsive */
+    @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)} .thumb{height:140px}}
+    @media (max-width:560px){header{flex-direction:column;align-items:flex-start;gap:12px} .grid{grid-template-columns:1fr} .thumb{height:200px}}
+
+    /* subtle animated category underline */
+    .filters .btn{position:relative}
+    .filters .btn::after{content:'';position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;width:0;height:3px;background:var(--accent);border-radius:2px;transition:width .2s}
+    .filters .btn.active::after{width:60%}
+
+    /* empty state */
+    .empty{padding:40px;border-radius:10px;text-align:center;color:var(--muted)}
+
+    footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">EK</div>
+        <div>
+          <h1>Editkaro.in — Creative Editing & Social Video</h1>
+          <p class="lead">Short-form reels • Long edits • Gaming • Football edits • eCommerce ads • Color grading</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input id="search" class="search" placeholder="Search title or tag..." />
+        <div class="filters" role="tablist" aria-label="Video categories">
+          <button class="btn active" data-cat="all">All</button>
+          <button class="btn" data-cat="shorts">Short-form</button>
+          <button class="btn" data-cat="long">Long-form</button>
+          <button class="btn" data-cat="gaming">Gaming</button>
+          <button class="btn" data-cat="football">Football</button>
+          <button class="btn" data-cat="ecommerce">eCommerce</button>
+          <button class="btn" data-cat="doc">Documentary</button>
+          <button class="btn" data-cat="grade">Color Grade</button>
+          <button class="btn" data-cat="anime">Anime</button>
+          <button class="btn" data-cat="ads">Ads</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="gallery" class="grid" aria-live="polite">
+        <!-- cards inserted by JS -->
+      </section>
+
+      <div id="empty" class="empty" style="display:none">No videos matched your search/filter.</div>
+    </main>
+
+    <footer>Designed for Editkaro.in • Replace sample videos/posters with your own media. Press <kbd>Esc</kbd> to close lightbox.</footer>
+  </div>
+
+  <!-- lightbox -->
+  <div id="lightbox" class="lightbox" tabindex="-1" aria-hidden="true">
+    <div class="lb-card" role="dialog" aria-modal="true" aria-label="Video preview">
+      <div class="lb-header">
+        <div id="lb-title" style="color:#e6eef8;font-weight:700"></div>
+        <div>
+          <button id="downloadBtn" class="btn" style="margin-right:8px">Download</button>
+          <button id="closeLB" class="close" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="lb-video">
+        <video id="lb-video-element" controls playsinline style="width:100%;border-radius:8px"></video>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sample data. Replace src/poster with your real assets when deploying.
+    const samples = [
+      {id:1,title:'Viral Reels Pack - Energetic Cut',cat:'shorts',tags:['reels','social'],src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',poster:'https://picsum.photos/seed/1/800/450'},
+      {id:2,title:'Long-form Documentary Teaser',cat:'long',tags:['documentary'],src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',poster:'https://picsum.photos/seed/2/800/450'},
+      {id:3,title:'Gaming Montage - High Octane',cat:'gaming',tags:['montage','gaming'],src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',poster:'https://picsum.photos/seed/3/800/450'},
+      {id:4,title:'Football Highlight Edit',cat:'football',tags:['sports','football'],src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',poster:'https://picsum.photos/seed/4/800/450'},
+      {id:5,title:'eCommerce — Product Hero Ad',cat:'ecommerce',tags:['ad','shop'],src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',poster:'https://picsum.photos/seed/5/800/450'},
+      {id:6,title:'Cinematic Grade Demo',cat:'grade',tags:['color','grade'],src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',poster:'https://picsum.photos/seed/6/800/450'},
+      {id:7,title:'Anime Promo Cut',cat:'anime',tags:['anime','promo'],src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',poster:'https://picsum.photos/seed/7/800/450'},
+      {id:8,title:'Micro Ad — 6s Punch',cat:'ads',tags:['ad','short'],src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',poster:'https://picsum.photos/seed/8/800/450'},
+      {id:9,title:'Long-Form Interview',cat:'doc',tags:['interview','story'],src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',poster:'https://picsum.photos/seed/9/800/450'}
+    ];
+
+    const gallery = document.getElementById('gallery');
+    const empty = document.getElementById('empty');
+    const searchEl = document.getElementById('search');
+    const filters = document.querySelectorAll('.filters .btn');
+    let activeCat = 'all';
+    let q = '';
+
+    // render cards
+    function render(items){
+      gallery.innerHTML = '';
+      if(!items.length){ empty.style.display='block'; gallery.style.display='none'; return };
+      empty.style.display='none'; gallery.style.display='grid';
+      items.forEach(it=>{
+        const card = document.createElement('article');
+        card.className='card';
+        card.setAttribute('data-cat',it.cat);
+        card.innerHTML = `
+          <div class="thumb">
+            <video preload="metadata" playsinline muted loop poster="${it.poster}" data-src="${it.src}"></video>
+          </div>
+          <div class="meta">
+            <div>
+              <p class="title">${it.title}</p>
+              <p class="cat">${it.cat} • ${it.tags.join(', ')}</p>
+            </div>
+            <div>
+              <button class="btn open" data-id="${it.id}">Preview</button>
+            </div>
+          </div>
+        `;
+        gallery.appendChild(card);
+      });
+      // attach preview listeners
+      document.querySelectorAll('.btn.open').forEach(b=>b.addEventListener('click', openLB));
+      // lazy-load small preview playback on hover
+      document.querySelectorAll('.thumb').forEach(t=>{
+        const v = t.querySelector('video');
+        t.addEventListener('mouseenter',()=>{
+          if(!v.src) v.src = v.dataset.src; // lazy bind
+          v.muted = true; v.play().catch(()=>{});
+        });
+        t.addEventListener('mouseleave',()=>{ v.pause(); v.currentTime = 0 });
+      });
+    }
+
+    // filtering logic
+    function getFiltered(){
+      return samples.filter(s => {
+        const matchCat = activeCat === 'all' ? true : s.cat === activeCat;
+        const text = (s.title + ' ' + s.tags.join(' ')).toLowerCase();
+        const matchQ = q.trim() === '' ? true : text.includes(q.toLowerCase());
+        return matchCat && matchQ;
+      });
+    }
+
+    // wire filter buttons
+    filters.forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        filters.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        render(getFiltered());
+      });
+    });
+
+    // search
+    searchEl.addEventListener('input', (e)=>{ q = e.target.value; render(getFiltered()) });
+
+    // lightbox
+    const lb = document.getElementById('lightbox');
+    const lbVideo = document.getElementById('lb-video-element');
+    const lbTitle = document.getElementById('lb-title');
+    const closeLB = document.getElementById('closeLB');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    function openLB(ev){
+      const id = +ev.currentTarget.dataset.id;
+      const item = samples.find(s=>s.id===id);
+      if(!item) return;
+      lbTitle.textContent = item.title + ' — ' + item.cat;
+      lbVideo.src = item.src;
+      lbVideo.poster = item.poster;
+      lbVideo.currentTime = 0;
+      lb.classList.add('open');
+      lb.setAttribute('aria-hidden','false');
+      lb.focus();
+      lbVideo.play().catch(()=>{});
+      downloadBtn.onclick = ()=>{ const a=document.createElement('a'); a.href=item.src; a.download = item.title.replace(/\s+/g,'_') + '.mp4'; a.click(); }
+    }
+
+    function closeLightbox(){ lb.classList.remove('open'); lb.setAttribute('aria-hidden','true'); lbVideo.pause(); lbVideo.src=''; }
+    closeLB.addEventListener('click', closeLightbox);
+    lb.addEventListener('click', (e)=>{ if(e.target === lb) closeLightbox(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeLightbox(); });
+
+    // initial render
+    render(samples);
+
+    // Accessibility/UX: focus trap simple
+    lb.addEventListener('keydown', (e)=>{
+      if(e.key === 'Tab'){
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
+
